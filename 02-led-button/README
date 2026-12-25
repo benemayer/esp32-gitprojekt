@@ -1,0 +1,7 @@
+# 02 - LED mit Taster (ESP32-S3)
+
+Steuert eine LED über einen Taster mit aktivem internem Pull-up.
+
+Belegung: 
+LED GPIO 4
+Taster GPIO 5 
