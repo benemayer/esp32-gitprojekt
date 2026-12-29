@@ -132,7 +132,7 @@ void app_main(void)
     vTaskDelay(pdMS_TO_TICKS(100));
 
 
-    // Endlosschleife in app_main: gibt mit vTaskDelay CPU-Zeit an andere FreeRTOS-Tasks ab
+    // Endlosschleife Temperatur auslesen
     while (1) {
         float temp_c = 0.0f;
         esp_err_t ret = bme280_get_temperature_c(bme280_dev, &calib, &temp_c);
