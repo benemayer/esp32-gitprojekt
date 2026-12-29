@@ -1,0 +1,12 @@
+03 - BME280 über I2C (ESP32-S3)
+Liest die aktuelle Temperatur eines BME 280 aus über I2C Protokolle:
+- I2C Bus erstellen, ESP32 als Master festlegen und BME280 als Slave
+- Hilfsfunktionen zum Kommunizieren zwischhen Mikrocontroller und Sensor (read, write)
+- Funktionen zum Auslesen der Kalibrierung, der Temperatur und Berechnen der Temperatur
+- Endlosschleife zum Berechnen der aktuellen Temperatur und ausgeben
+
+Pinbelegung & Parameter
+- SDA: GPIO 20
+- SCL: GPIO 21
+- I2C-Takt: 100 kHz
+- I2C-Adresse: `0x76`
