@@ -16,6 +16,7 @@
 #define BME280_REG_TEMP_MSB  0xFA   // 3 Bytes: 0xFA..0xFC (Temperatur-Rohdaten)
 
 #define BME280_CTRL_MEAS_NORM 0x27
+#define OLED_ADDR 0x3C
 
 
 static const char *TAG = "i2c_bme280";
@@ -53,6 +54,18 @@ static esp_err_t bme280_add_device(i2c_master_bus_handle_t bus_handle,
     return i2c_master_bus_add_device(bus_handle, &dev_cfg, dev_handle);
 }
 
+// meldet OLED als Gerät auf Bus an 
+
+static esp_err_t oled_add_device(i2c_master_bus_handle_t bus_handle,
+                                 i2c_master_dev_handle_t *dev_handle)
+{
+    i2c_device_config_t dev_cfg = {
+        .dev_addr_length = I2C_ADDR_BIT_LEN_7,
+        .device_address = OLED_ADDR,
+        .scl_speed_hz = I2C_FREQ_HZ,
+    };
+    return i2c_master_bus_add_device(bus_handle, &dev_cfg, dev_handle);
+}
 // Hilfsfunktion: Registeradresse schicken, dann 'len' Bytes einlesen
 
 static esp_err_t bme280_read_reg(i2c_master_dev_handle_t dev_handle,  uint8_t reg_addr, uint8_t *data, size_t len)
@@ -115,6 +128,24 @@ static esp_err_t bme280_get_temperature_c(i2c_master_dev_handle_t dev_handle, co
 
 }
 
+// Steuerbefehle schreiben bei OLED (funktiniert über Registeradresse 0x00) -> über cmd steuert man display z.B: an/aus, Helligkeit,... siehe Datenblatt
+static esp_err_t oled_write_cmd(i2c_master_dev_handle_t oled_dev, uint8_t cmd) {
+    uint8_t buf[2] = {0x00, cmd};
+    return i2c_master_transmit(oled_dev, buf, sizeof(buf), pdMS_TO_TICKS(100));
+}
+
+//Pixeldaten an den OLED senden (über Register 0x40)
+static esp_err_t oled_write_data(i2c_master_dev_handle_t oled_dev, const uint8_t *data, size_t len){
+    uint8_t *buf = malloc(len+1); //Platz für 0x40 + Nutzdaten
+    if(!buf) {
+        return ESP_ERR_NO_MEM;
+    }
+    buf[0] = 0x40;
+    memcpy(&buf[1], data, len); // kopiert die Daten in buf rein ab buf[1]
+    esp_err_t ret = i2c_master_transmit(oled_dev, buf, len + 1, pdMS_TO_TICKS(100));
+    free(buf);
+    return ret;
+}
 
 void app_main(void)
 {
